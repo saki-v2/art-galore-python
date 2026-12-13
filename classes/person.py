@@ -1,9 +1,16 @@
 class Person:
-    def __init__(self, name, email):
+    def __init__(self, id, name, email):
+        self._id = id 
         self.name = name 
         self.email = email
-        
-    def validate_name(self):
+
+    @property
+    def name(self):
+        return self.__name
+
+
+    @name.setter
+    def name(self, name):
         name = name.strip()
 
         if not name:
@@ -14,7 +21,20 @@ class Person:
             raise ValueError("Name is too long")
         elif not name.replace(" ", "").isalpha():
             raise ValueError("Letters only")
-        return name
+        
+        self.__name = name
 
-    def validate_email(self):
-        pass
+
+
+
+
+
+
+
+
+
+try:
+    p = Person(1, "a", "a@x.com")
+    print(f"{p.name}")
+except ValueError as e:
+    print(f"error: {e}" )
