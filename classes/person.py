@@ -47,6 +47,7 @@ class Person:
 
 
 
+
 try:
     p = Person(1, "alvan", "a@x.com")
     print(f"{p.name}")
