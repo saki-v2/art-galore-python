@@ -43,13 +43,3 @@ class Person:
            
         self.__email = email
             
-
-
-
-
-
-try:
-    p = Person(1, "alvan", "a@x.com")
-    print(f"{p.name}")
-except ValueError as e:
-    print(f"error: {e}" )
