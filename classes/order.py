@@ -42,7 +42,6 @@ class Order:
         self.__status = status
 
     def mark_paid(self):
-        """Move the order from pending to paid."""
         if self.__status == "paid":
             raise ValueError("Order is already paid")
 
