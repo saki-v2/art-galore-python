@@ -55,6 +55,7 @@ class Artwork:
             f"Price:     KES {self.price}\n"
             f"Available: {self.available}\n"
         )
+    
 if __name__ == "__main__":
     try:
         art = Artwork(1, "Silent Horizons", 1, "Painting", " Medium ", 45000)
