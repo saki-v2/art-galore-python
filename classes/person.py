@@ -7,6 +7,11 @@ class Person:
         self.email = email
 
     @property
+    def id(self):
+        return self._id
+
+
+    @property
     def name(self):
         return self.__name
 
