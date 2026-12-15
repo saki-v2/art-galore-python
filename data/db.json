@@ -1,0 +1,110 @@
+{
+    "artists": [
+        {
+            "id": "A001",
+            "name": "Wanjiru Kamau",
+            "email": "wanjiru.kamau@gmail.com",
+            "bio": "Oil painter inspired by the Nairobi skyline and the Rift Valley",
+            "location": "Nairobi",
+            "specialty": "Painting"
+        },
+        {
+            "id": "A002",
+            "name": "Peter Otieno",
+            "email": "peter.otieno@gmail.com",
+            "bio": "Sculptor working with clay and reclaimed wood",
+            "location": "Kisumu",
+            "specialty": "Sculpture"
+        },
+        {
+            "id": "A003",
+            "name": "Zawadi Njeri",
+            "email": "zawadi.njeri@gmail.com",
+            "bio": "Photographer capturing coastal life and wildlife",
+            "location": "Mombasa",
+            "specialty": "Photography"
+        }
+    ],
+    "customers": [
+        {
+            "id": "C001",
+            "name": "Amina Hassan",
+            "email": "amina.hassan@gmail.com",
+            "cart": []
+        },
+        {
+            "id": "C002",
+            "name": "Brian Mwangi",
+            "email": "brian.mwangi@gmail.com",
+            "cart": [
+                3
+            ]
+        }
+    ],
+    "artworks": [
+        {
+            "id": 1,
+            "title": "Silent Horizons",
+            "artist_id": "A001",
+            "category": "Painting",
+            "size": "medium",
+            "price": 45000,
+            "available": false
+        },
+        {
+            "id": 2,
+            "title": "Red Earth",
+            "artist_id": "A002",
+            "category": "Sculpture",
+            "size": "large",
+            "price": 30000,
+            "available": false
+        },
+        {
+            "id": 3,
+            "title": "Morning Market",
+            "artist_id": "A001",
+            "category": "Painting",
+            "size": "small",
+            "price": 18000,
+            "available": true
+        },
+        {
+            "id": 4,
+            "title": "Coastal Light",
+            "artist_id": "A003",
+            "category": "Photography",
+            "size": "medium",
+            "price": 25000,
+            "available": true
+        },
+        {
+            "id": 5,
+            "title": "Savanna Dusk",
+            "artist_id": "A003",
+            "category": "Photography",
+            "size": "large",
+            "price": 60000,
+            "available": true
+        },
+        {
+            "id": 6,
+            "title": "Clay Faces",
+            "artist_id": "A002",
+            "category": "Sculpture",
+            "size": "small",
+            "price": 20000,
+            "available": true
+        }
+    ],
+    "orders": [
+        {
+            "id": "O001",
+            "customer_id": "C001",
+            "artwork_ids": [1, 2],
+            "total": 75000,
+            "order_date": "2026-12-10",
+            "status": "pending"
+        }
+    ]
+}
