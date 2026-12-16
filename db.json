@@ -82,7 +82,9 @@
         {
             "name": "Amina Hassan",
             "email": "amina.hassan@gmail.com",
-            "cart": [],
+            "cart": [
+                "Clay Faces"
+            ],
             "orders": [
                 {
                     "artworks": [
@@ -91,7 +93,7 @@
                     ],
                     "total": 75000,
                     "order_date": "2026-12-10",
-                    "status": "pending"
+                    "status": "paid"
                 }
             ]
         },

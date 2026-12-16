@@ -193,7 +193,7 @@ def run(gallery):
             elif choice == "13":
                 pay_order(gallery)
             elif choice == "0":
-                print("Goodbye!")
+                print("Thank you for visiting Art Galore!")
                 return
             else:
                 print("Invalid option.")
