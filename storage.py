@@ -12,13 +12,10 @@ def read_db():
     try:
         with open(DB_FILE, "r") as file:
             db = json.load(file)
-    except (FileNotFoundError, json.JSONDecodeError):
+    except FileNotFoundError:
         db = {}
 
-    if not isinstance(db, dict):
-        db = {}
-
-    for name in ("artists", "customers", "artworks", "orders"):
+    for name in ("artists", "customers"):
         if name not in db:
             db[name] = []
     return db
@@ -38,13 +35,22 @@ def load_list(name):
 def save_artists(artists):
     data = []
     for a in artists:
+        artworks = []
+        for w in a.artworks:
+            artworks.append({
+                "title": w.title,
+                "category": w.category,
+                "size": w.size,
+                "price": w.price,
+                "available": w.available,
+            })
         data.append({
-            "id": a.id,
             "name": a.name,
             "email": a.email,
             "bio": a.bio,
             "location": a.location,
             "specialty": a.specialty,
+            "artworks": artworks,
         })
     save_list("artists", data)
 
@@ -52,94 +58,58 @@ def save_artists(artists):
 def load_artists():
     artists = []
     for d in load_list("artists"):
-        artists.append(Artist(
-            d["id"],
-            d["name"],
-            d["email"],
-            d["bio"],
-            d["location"],
-            d["specialty"]
-        ))
+        artist = Artist(d["name"], d["email"], d["bio"], d["location"], d["specialty"])
+        for w in d["artworks"]:
+            artwork = Artwork(w["title"], w["category"], w["size"], w["price"])
+            if not w["available"]:
+                artwork.mark_sold()
+            artist.add_artwork(artwork)
+        artists.append(artist)
     return artists
 
 
 def save_customers(customers):
     data = []
     for c in customers:
+        cart = []
+        for w in c.cart:
+            cart.append(w.title)
+
+        orders = []
+        for o in c.orders:
+            titles = []
+            for w in o.artworks:
+                titles.append(w.title)
+            orders.append({
+                "artworks": titles,
+                "total": o.total,
+                "order_date": o.order_date,
+                "status": o.status,
+            })
+
         data.append({
-            "id": c.id,
             "name": c.name,
             "email": c.email,
-            "cart": c.cart,
+            "cart": cart,
+            "orders": orders,
         })
     save_list("customers", data)
 
 
-def load_customers():
+def load_customers(artworks):
+    by_title = {}
+    for w in artworks:
+        by_title[w.title] = w
+
     customers = []
     for d in load_list("customers"):
-        customer = Customer(d["id"], d["name"], d["email"])
-        for artwork_id in d["cart"]:
-            customer.add_to_cart(artwork_id)
+        customer = Customer(d["name"], d["email"])
+        for title in d["cart"]:
+            customer.add_to_cart(by_title[title])
+        for o in d["orders"]:
+            items = []
+            for title in o["artworks"]:
+                items.append(by_title[title])
+            customer.add_order(Order(items, o["total"], o["order_date"], o["status"]))
         customers.append(customer)
     return customers
-
-
-def save_artworks(artworks):
-    data = []
-    for a in artworks:
-        data.append({
-            "id": a.id,
-            "title": a.title,
-            "artist_id": a.artist_id,
-            "category": a.category,
-            "size": a.size,
-            "price": a.price,
-            "available": a.available,
-        })
-    save_list("artworks", data)
-
-
-def load_artworks():
-    artworks = []
-    for d in load_list("artworks"):
-        artwork = Artwork(
-            d["id"],
-            d["title"],
-            d["artist_id"],
-            d["category"],
-            d["size"],
-            d["price"]
-        )
-        if not d["available"]:
-            artwork.mark_sold()
-        artworks.append(artwork)
-    return artworks
-
-
-def save_orders(orders):
-    data = []
-    for o in orders:
-        data.append({
-            "id": o.id,
-            "customer_id": o.customer_id,
-            "artwork_ids": o.artwork_ids,
-            "total": o.total,
-            "order_date": o.order_date,
-            "status": o.status,
-        })
-    save_list("orders", data)
-
-
-def load_orders():
-    orders = []
-    for d in load_list("orders"):
-        orders.append(Order(
-            d["id"],
-            d["customer_id"],
-            d["artwork_ids"],
-            d["total"],
-            d["order_date"],
-            d["status"]
-        ))
-    return orders

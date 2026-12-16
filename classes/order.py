@@ -4,13 +4,11 @@ from datetime import date
 class Order:
     STATUS = ["pending", "paid"]
 
-    def __init__(self, id, customer_id, artwork_ids, total, order_date=None, status="pending"):
-        if not artwork_ids:
+    def __init__(self, artworks, total, order_date=None, status="pending"):
+        if not artworks:
             raise ValueError("At least one artwork needed to order")
 
-        self.id = id
-        self.customer_id = customer_id
-        self.artwork_ids = list(artwork_ids)
+        self.artworks = list(artworks)
         self.total = total
         self.order_date = order_date or str(date.today())
         self.status = status
@@ -48,19 +46,22 @@ class Order:
         self.__status = "paid"
 
     def __str__(self):
+        titles = []
+        for artwork in self.artworks:
+            titles.append(artwork.title)
         return (
-            f"Order ID:    {self.id}\n"
-            f"Customer ID: {self.customer_id}\n"
-            f"Artworks:    {self.artwork_ids}\n"
-            f"Total:       KES {self.total}\n"
-            f"Date:        {self.order_date}\n"
-            f"Status:      {self.status}\n"
+            f"Artworks: {', '.join(titles)}\n"
+            f"Total:    KES {self.total}\n"
+            f"Date:     {self.order_date}\n"
+            f"Status:   {self.status}\n"
         )
 
 
 if __name__ == "__main__":
+    from classes.artwork import Artwork
+
     try:
-        order = Order(1, 7, [4, 9], 75000)
+        order = Order([Artwork("Silent Horizons", "Painting", "medium", 45000)], 45000)
         print(order)
         order.mark_paid()
         order.mark_paid()
@@ -68,13 +69,7 @@ if __name__ == "__main__":
         print(f"error: {e}")
 
     try:
-        Order(2, 7, [], 100)
-        print("NOT rejected")
-    except ValueError as e:
-        print(f"Rejected order: {e}")
-
-    try:
-        Order(3, 7, [4], -5)
+        Order([], 100)
         print("NOT rejected")
     except ValueError as e:
         print(f"Rejected order: {e}")

@@ -4,175 +4,128 @@ from classes.customer import Customer
 from classes.artwork import Artwork
 from classes.order import Order
 
+
 class Gallery:
 
     def __init__(self):
         self.artists = storage.load_artists()
-        self.customers = storage.load_customers()
-        self.artworks = storage.load_artworks()
-        self.orders = storage.load_orders()
+        self.customers = storage.load_customers(self.all_artworks())
 
-    def next_id(self, items):
-        highest = 0
-        for item in items:
-            if item.id > highest:
-                highest = item.id
-        return highest + 1
-
-    def next_text_id(self, items, prefix):
-        highest = 0
-        for item in items:
-            number = int(item.id[len(prefix):])
-            if number > highest:
-                highest = number
-        return f"{prefix}{highest + 1:03d}"
-
-    def find_artist(self, artist_id):
+    def all_artworks(self):
+        artworks = []
         for artist in self.artists:
-            if artist.id == artist_id:
-                return artist
-        raise ValueError("Artist not found")
+            for artwork in artist.artworks:
+                artworks.append(artwork)
+        return artworks
 
-    def find_customer(self, customer_id):
+    def all_orders(self):
+        pairs = []
         for customer in self.customers:
-            if customer.id == customer_id:
-                return customer
-        raise ValueError("Customer not found")
+            for order in customer.orders:
+                pairs.append((customer, order))
+        return pairs
 
-    def find_artwork(self, artwork_id):
-        for artwork in self.artworks:
-            if artwork.id == artwork_id:
-                return artwork
+    def find_owner(self, artwork):
+        for artist in self.artists:
+            if artwork in artist.artworks:
+                return artist
         raise ValueError("Artwork not found")
 
-    def find_order(self, order_id):
-        for order in self.orders:
-            if order.id == order_id:
-                return order
-        raise ValueError("Order not found")
+    def check_title(self, title, current=None):
+        for artwork in self.all_artworks():
+            if artwork is not current and artwork.title.lower() == title.strip().lower():
+                raise ValueError("An artwork with that title already exists")
 
     def add_artist(self, name, email, bio, location, specialty):
-        artist = Artist(self.next_text_id(self.artists, "A"),
-                        name, email, bio, location, specialty)
+        artist = Artist(name, email, bio, location, specialty)
         self.artists.append(artist)
         storage.save_artists(self.artists)
         return artist
 
-    def update_artist(self, artist_id, name, email, bio, location, specialty):
-        artist = self.find_artist(artist_id)
-        Artist(artist.id, name, email, bio, location, specialty)
+    def update_artist(self, artist, name, email, bio, location, specialty):
+        Artist(name, email, bio, location, specialty)
         artist.name = name
         artist.email = email
         artist.bio = bio
         artist.location = location
         artist.specialty = specialty
         storage.save_artists(self.artists)
-        return artist
 
-    def delete_artist(self, artist_id):
-        artist = self.find_artist(artist_id)
-        if self.artworks_by_artist(artist_id):
+    def delete_artist(self, artist):
+        if artist.artworks:
             raise ValueError("Artist still has artworks")
         self.artists.remove(artist)
         storage.save_artists(self.artists)
 
-    def artworks_by_artist(self, artist_id):
-        found = []
-        for artwork in self.artworks:
-            if artwork.artist_id == artist_id:
-                found.append(artwork)
-        return found
-
     def add_customer(self, name, email):
-        customer = Customer(self.next_text_id(self.customers, "C"), name, email)
+        customer = Customer(name, email)
         self.customers.append(customer)
         storage.save_customers(self.customers)
         return customer
 
-    def update_customer(self, customer_id, name, email):
-        customer = self.find_customer(customer_id)
-        Customer(customer.id, name, email)
+    def update_customer(self, customer, name, email):
+        Customer(name, email)
         customer.name = name
         customer.email = email
         storage.save_customers(self.customers)
-        return customer
 
-    def delete_customer(self, customer_id):
-        customer = self.find_customer(customer_id)
-        if self.orders_by_customer(customer_id):
+    def delete_customer(self, customer):
+        if customer.orders:
             raise ValueError("Customer still has orders")
         self.customers.remove(customer)
         storage.save_customers(self.customers)
 
-    def orders_by_customer(self, customer_id):
-        found = []
-        for order in self.orders:
-            if order.customer_id == customer_id:
-                found.append(order)
-        return found
-
-    def add_artwork(self, title, artist_id, category, size, price):
-        self.find_artist(artist_id)
-        artwork = Artwork(self.next_id(self.artworks),
-                          title, artist_id, category, size, price)
-        self.artworks.append(artwork)
-        storage.save_artworks(self.artworks)
+    def add_artwork(self, artist, title, category, size, price):
+        self.check_title(title)
+        artwork = Artwork(title, category, size, price)
+        artist.add_artwork(artwork)
+        storage.save_artists(self.artists)
         return artwork
 
-    def update_artwork(self, artwork_id, title, category, size, price):
-        artwork = self.find_artwork(artwork_id)
-        Artwork(artwork.id, title, artwork.artist_id, category, size, price)
+    def update_artwork(self, artwork, title, category, size, price):
+        self.check_title(title, artwork)
+        Artwork(title, category, size, price)
         artwork.title = title
         artwork.category = category
         artwork.size = size
         artwork.price = price
-        storage.save_artworks(self.artworks)
-        return artwork
+        storage.save_artists(self.artists)
+        storage.save_customers(self.customers)
 
-    def delete_artwork(self, artwork_id):
-        artwork = self.find_artwork(artwork_id)
-        for order in self.orders:
-            if artwork_id in order.artwork_ids:
+    def delete_artwork(self, artwork):
+        for customer, order in self.all_orders():
+            if artwork in order.artworks:
                 raise ValueError("Artwork is part of an order")
         for customer in self.customers:
-            if artwork_id in customer.cart:
-                customer.remove_from_cart(artwork_id)
-        self.artworks.remove(artwork)
-        storage.save_artworks(self.artworks)
+            if artwork in customer.cart:
+                customer.remove_from_cart(artwork)
+        self.find_owner(artwork).remove_artwork(artwork)
+        storage.save_artists(self.artists)
         storage.save_customers(self.customers)
 
-    def add_to_cart(self, customer_id, artwork_id):
-        customer = self.find_customer(customer_id)
-        artwork = self.find_artwork(artwork_id)
+    def add_to_cart(self, customer, artwork):
         if not artwork.available:
             raise ValueError("Artwork is sold")
-        customer.add_to_cart(artwork_id)
+        customer.add_to_cart(artwork)
         storage.save_customers(self.customers)
 
-    def remove_from_cart(self, customer_id, artwork_id):
-        customer = self.find_customer(customer_id)
-        customer.remove_from_cart(artwork_id)
+    def remove_from_cart(self, customer, artwork):
+        customer.remove_from_cart(artwork)
         storage.save_customers(self.customers)
 
-    def view_cart(self, customer_id):
-        customer = self.find_customer(customer_id)
-        artworks = []
+    def cart_total(self, customer):
         total = 0
-        for artwork_id in customer.cart:
-            artwork = self.find_artwork(artwork_id)
-            artworks.append(artwork)
+        for artwork in customer.cart:
             total += artwork.price
-        return artworks, total
+        return total
 
-    def checkout(self, customer_id):
-        customer = self.find_customer(customer_id)
+    def checkout(self, customer):
         if not customer.cart:
             raise ValueError("Cart is empty")
 
         buying = []
         skipped = []
-        for artwork_id in customer.cart:
-            artwork = self.find_artwork(artwork_id)
+        for artwork in customer.cart:
             if artwork.available:
                 buying.append(artwork)
             else:
@@ -184,25 +137,20 @@ class Gallery:
             raise ValueError("None of the pieces in the cart are available any more")
 
         total = 0
-        ids = []
         for artwork in buying:
             total += artwork.price
-            ids.append(artwork.id)
 
-        order = Order(self.next_text_id(self.orders, "O"), customer_id, ids, total)
+        order = Order(buying, total)
 
         for artwork in buying:
             artwork.mark_sold()
         customer.clear_cart()
+        customer.add_order(order)
 
-        self.orders.append(order)
-        storage.save_orders(self.orders)
-        storage.save_artworks(self.artworks)
+        storage.save_artists(self.artists)
         storage.save_customers(self.customers)
         return order, skipped
 
-    def pay_order(self, order_id):
-        order = self.find_order(order_id)
+    def pay_order(self, order):
         order.mark_paid()
-        storage.save_orders(self.orders)
-        return order
+        storage.save_customers(self.customers)
