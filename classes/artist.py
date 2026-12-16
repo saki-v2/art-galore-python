@@ -29,14 +29,3 @@ class Artist(Person):
             f"Bio:        {self.bio}\n"
         )
 
-
-if __name__ == "__main__":
-    from classes.artwork import Artwork
-
-    try:
-        a = Artist("Wanjiru Kamau", "wanjiru@gmail.com", "Oil painter", "Nairobi", "Painting")
-        a.add_artwork(Artwork("Silent Horizons", "Painting", "medium", 45000))
-        print(a)
-        print(len(a.artworks))
-    except ValueError as e:
-        print(f"error: {e}")

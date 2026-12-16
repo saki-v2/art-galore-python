@@ -55,12 +55,3 @@ class Artwork:
         )
 
 
-if __name__ == "__main__":
-    try:
-        art = Artwork("Silent Horizons", "Painting", " Medium ", 45000)
-        print(art)
-        art.mark_sold()
-        print(art.available)
-        art.mark_sold()
-    except ValueError as e:
-        print(f"error: {e}")

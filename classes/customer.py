@@ -30,18 +30,3 @@ class Customer(Person):
     def add_order(self, order):
         self.__orders.append(order)
 
-
-if __name__ == "__main__":
-    from classes.artwork import Artwork
-
-    try:
-        c = Customer("Amina Hassan", "amina@gmail.com")
-        art = Artwork("Silent Horizons", "Painting", "medium", 45000)
-        c.add_to_cart(art)
-        print(len(c.cart))
-        c.remove_from_cart(art)
-        print(len(c.cart))
-        c.add_to_cart(art)
-        c.add_to_cart(art)
-    except ValueError as e:
-        print(f"error: {e}")

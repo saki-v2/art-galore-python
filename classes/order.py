@@ -57,19 +57,3 @@ class Order:
         )
 
 
-if __name__ == "__main__":
-    from classes.artwork import Artwork
-
-    try:
-        order = Order([Artwork("Silent Horizons", "Painting", "medium", 45000)], 45000)
-        print(order)
-        order.mark_paid()
-        order.mark_paid()
-    except ValueError as e:
-        print(f"error: {e}")
-
-    try:
-        Order([], 100)
-        print("NOT rejected")
-    except ValueError as e:
-        print(f"Rejected order: {e}")
