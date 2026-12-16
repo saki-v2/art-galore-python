@@ -1,3 +1,4 @@
+#runs the cli
 from gallery import Gallery
 from cli import run
 
